@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Manuscript text is one HTML string per chapter (`chapters.content`); every editor reads and writes it through the `bookQuery` cache + `useAutosave` in `src/hooks/use-book-data.ts`. Why: one source of truth keeps the editing modes in sync.
+- Book design and contents-page options are JSON on `books.settings` / `books.toc_settings`, typed and defaulted in `src/lib/book-settings.ts` via `mergeWithDefaults`. Why: new options need no migration.
+- Book UI lives in `src/components/book/`, one file per panel/view; routes only compose them. Why: features can be added without touching other views.
+- Data is read/written from the browser client under RLS (owner-only); cover images go in the private `covers` bucket under `<user_id>/`.

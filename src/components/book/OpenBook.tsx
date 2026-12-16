@@ -21,11 +21,12 @@ interface Props {
   chapters: Chapter[];
   onChapterContent: (id: string, html: string) => void;
   jump: { chapterId: string; nonce: number } | null;
+  initialSpread?: number;
 }
 
 const PAGE_H = 620;
 
-export function OpenBook({ title, subtitle, author, coverColor, settings, toc, chapters, onChapterContent, jump }: Props) {
+export function OpenBook({ title, subtitle, author, coverColor, settings, toc, chapters, onChapterContent, jump, initialSpread = 0 }: Props) {
   const size = PAPER_SIZES[settings.paperSize];
   const pxPerMm = PAGE_H / size.h;
   const pageW = Math.round(size.w * pxPerMm);
@@ -85,7 +86,8 @@ export function OpenBook({ title, subtitle, author, coverColor, settings, toc, c
 
   // --- Spreads: spread s shows pages[2s-1] (left) and pages[2s] (right) ---
   const spreadCount = Math.ceil((pages.length + 1) / 2);
-  const [spread, setSpread] = useState(0);
+  const [spread, setSpread] = useState(initialSpread);
+  const handledJump = useRef(0);
   const [turn, setTurn] = useState<{ dir: "next" | "prev"; to: number } | null>(null);
   const goTo = useCallback((to: number) => {
     const t = Math.max(0, Math.min(spreadCount - 1, to));
@@ -94,15 +96,16 @@ export function OpenBook({ title, subtitle, author, coverColor, settings, toc, c
   }, [spread, spreadCount, turn]);
   const goToPage = useCallback((pageIndex: number) => goTo(Math.floor((pageIndex + 1) / 2)), [goTo]);
 
-  useEffect(() => { if (spread > spreadCount - 1) setSpread(Math.max(0, spreadCount - 1)); }, [spread, spreadCount]);
+  useEffect(() => { if (pages.length > 2 && spread > spreadCount - 1) setSpread(Math.max(0, spreadCount - 1)); }, [spread, spreadCount, pages.length]);
 
   useEffect(() => {
-    if (!jump) return;
+    if (!jump || handledJump.current === jump.nonce) return;
     const ci = chapters.findIndex((c) => c.id === jump.chapterId);
     const p = chapterStart.get(ci);
-    if (p !== undefined) setSpread(Math.floor((p + 1) / 2));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [jump?.nonce]);
+    if (p === undefined) return;
+    handledJump.current = jump.nonce;
+    setSpread(Math.floor((p + 1) / 2));
+  }, [jump, chapters, chapterStart]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
