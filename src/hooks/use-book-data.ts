@@ -32,7 +32,9 @@ export const bookQuery = (id: string) =>
       if (c.error) throw c.error;
       return { book: b.data, chapters: c.data };
     },
+    // Local edits live in this cache while the book is open; drop it on leaving so reopening loads the saved copy.
     staleTime: Infinity,
+    gcTime: 2000,
   });
 
 export const profileQuery = queryOptions({

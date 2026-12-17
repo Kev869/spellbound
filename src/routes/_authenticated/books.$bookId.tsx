@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound, type ErrorComponentProps } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
 import { BookCover } from "@/components/book/BookCover";
@@ -81,9 +81,6 @@ function Workspace() {
       if (error) throw error;
     }
   });
-
-  // Drop the cached copy on leaving so reopening the book loads the saved version.
-  useEffect(() => () => { setTimeout(() => qc.removeQueries({ queryKey: ["book", bookId] }), 0); }, [qc, bookId]);
 
   type Data = { book: Book | null; chapters: Chapter[] };
   const setData = useCallback((fn: (d: Data) => Data) => {
