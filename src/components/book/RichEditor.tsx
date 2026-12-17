@@ -3,29 +3,37 @@ import StarterKit from "@tiptap/starter-kit";
 import { TextStyleKit } from "@tiptap/extension-text-style";
 import { Placeholder } from "@tiptap/extensions";
 import { Bold, Heading2, Heading3, Italic, List, ListOrdered, Pilcrow, Quote, Redo2, Underline, Undo2 } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { BOOK_FONTS } from "@/lib/book-settings";
 
 interface Props {
+  /** Identifies the document; when it changes the editor loads the new content. */
+  docId: string;
   content: string;
-  onChange: (html: string) => void;
+  onChange: (docId: string, html: string) => void;
   fontFamily: string;
 }
 
 const SIZES = ["14px", "16px", "18px", "20px", "24px", "28px"];
 
-export function RichEditor({ content, onChange, fontFamily }: Props) {
+export function RichEditor({ docId, content, onChange, fontFamily }: Props) {
+  const latest = useRef({ docId, onChange });
+  latest.current = { docId, onChange };
+  const loaded = useRef(docId);
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [StarterKit, TextStyleKit, Placeholder.configure({ placeholder: "Begin writing…" })],
     content,
-    onUpdate: ({ editor: e }) => onChange(e.getHTML()),
+    onUpdate: ({ editor: e }) => latest.current.onChange(latest.current.docId, e.getHTML()),
   });
 
   // Pick up changes made in the open-book view.
   useEffect(() => {
-    if (editor && !editor.isFocused && editor.getHTML() !== content) editor.commands.setContent(content, { emitUpdate: false });
-  }, [content, editor]);
+    if (!editor) return;
+    const switched = loaded.current !== docId;
+    loaded.current = docId;
+    if ((switched || !editor.isFocused) && editor.getHTML() !== content) editor.commands.setContent(content, { emitUpdate: false });
+  }, [content, docId, editor]);
 
   const st = useEditorState({
     editor,

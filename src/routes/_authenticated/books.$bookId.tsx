@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound, type ErrorComponentProps } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
 import { BookCover } from "@/components/book/BookCover";
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/_authenticated/books/$bookId")({
   head: () => ({ meta: [{ title: "Writing — SpellBound" }, { name: "description", content: "Write and design your book." }, { property: "og:title", content: "Writing — SpellBound" }, { property: "og:description", content: "Write and design your book." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   loader: async ({ context, params }) => {
     const [data] = await Promise.all([
-      context.queryClient.fetchQuery({ ...bookQuery(params.bookId), staleTime: 0 }),
+      context.queryClient.ensureQueryData(bookQuery(params.bookId)),
       context.queryClient.ensureQueryData(profileQuery),
     ]);
     if (!data.book) throw notFound();
@@ -81,6 +81,9 @@ function Workspace() {
       if (error) throw error;
     }
   });
+
+  // Drop the cached copy on leaving so reopening the book loads the saved version.
+  useEffect(() => () => { setTimeout(() => qc.removeQueries({ queryKey: ["book", bookId] }), 0); }, [qc, bookId]);
 
   type Data = { book: Book | null; chapters: Chapter[] };
   const setData = useCallback((fn: (d: Data) => Data) => {
@@ -166,7 +169,7 @@ function Workspace() {
                 className="w-full bg-transparent font-display text-5xl outline-hidden placeholder:opacity-40" placeholder="Chapter title" />
               <input aria-label="Chapter subheading" value={active.subheading} onChange={(e) => patchChapter(active.id, { subheading: e.target.value })}
                 className="mb-8 mt-2 w-full bg-transparent font-serif text-xl italic text-muted-foreground outline-hidden placeholder:opacity-40" placeholder="Subheading (optional)" />
-              <RichEditor key={active.id} content={active.content} fontFamily={settings.fontFamily} onChange={(html) => patchChapter(active.id, { content: html })} />
+              <RichEditor docId={active.id} content={active.content} fontFamily={settings.fontFamily} onChange={(id, html) => patchChapter(id, { content: html })} />
             </div>
           </div>
         )}
