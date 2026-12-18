@@ -1,4 +1,6 @@
 // Book design settings: types, defaults and pure helpers shared by every editing mode.
+import { cleanItems, DEFAULT_COVER, type CoverDesign } from "./cover-design";
+
 export type PaperSizeId = "pocket" | "a5" | "trade" | "royal" | "a4" | "letter";
 export const PAPER_SIZES: Record<PaperSizeId, { label: string; w: number; h: number }> = {
   pocket: { label: "Pocket (108 × 175 mm)", w: 108, h: 175 },
@@ -53,6 +55,7 @@ export interface BookSettings {
   headerRight: HeaderContent;
   pageNumbers: boolean;
   pageNumberPosition: "center" | "outer";
+  cover: CoverDesign;
 }
 
 export const DEFAULT_SETTINGS: BookSettings = {
@@ -71,6 +74,7 @@ export const DEFAULT_SETTINGS: BookSettings = {
   headerRight: "chapter",
   pageNumbers: true,
   pageNumberPosition: "outer",
+  cover: DEFAULT_COVER,
 };
 
 export interface TocSettings {
@@ -104,10 +108,18 @@ export function mergeWithDefaults<T extends object>(defaults: T, stored: unknown
   for (const [k, def] of Object.entries(defaults)) {
     const v = stored[k];
     if (v === undefined) continue;
-    if (isObj(def)) out[k] = mergeWithDefaults(def, v);
+    if (Array.isArray(def)) { if (Array.isArray(v)) out[k] = v; }
+    else if (isObj(def)) out[k] = mergeWithDefaults(def, v);
     else if (typeof v === typeof def) out[k] = v;
   }
   return out as T;
+}
+
+/** A book's saved design, completed with defaults and with cover artwork validated. */
+export function readSettings(stored: unknown): BookSettings {
+  const s = mergeWithDefaults(DEFAULT_SETTINGS, stored);
+  s.cover.items = cleanItems(s.cover.items);
+  return s;
 }
 
 const ONES = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
