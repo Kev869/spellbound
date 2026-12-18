@@ -209,7 +209,7 @@ export function OpenBook({ title, subtitle, author, coverColor, settings, toc, c
   return (
     <div className="flex flex-col items-center gap-6">
       {/* off-screen measurer, same width and type as the page text */}
-      <div ref={measureRef} aria-hidden className="book-page pointer-events-none invisible fixed left-[-9999px] top-0" style={{ width: contentW }}>
+      <div ref={measureRef} aria-hidden className="book-page pointer-events-none invisible" style={{ width: contentW, position: "fixed", left: -9999, top: 0, overflow: "visible" }}>
         <div className="flow" style={textStyle}>
           {chapters.map((c, ci) => (
             <div key={c.id}>

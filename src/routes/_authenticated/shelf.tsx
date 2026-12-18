@@ -98,7 +98,7 @@ function Shelf() {
         <div className="space-y-14">
           {rows.map((row, ri) => (
             <div key={ri} className="relative">
-              <div className="grid grid-cols-2 gap-8 px-6 sm:grid-cols-3 md:grid-cols-5">
+              <div className="grid min-h-40 grid-cols-2 items-end gap-8 px-6 sm:grid-cols-3 md:grid-cols-5">
                 {row.map((b) => {
                   const s = mergeWithDefaults(DEFAULT_SETTINGS, b.settings);
                   return (
@@ -123,12 +123,11 @@ function Shelf() {
                           </AlertDialogFooter>
                         </AlertDialogContent>
                       </AlertDialog>
-                      <p className="mt-3 truncate font-serif text-sm text-muted-foreground">{b.title}</p>
                     </div>
                   );
                 })}
               </div>
-              <div className="-mt-9 h-5 rounded-sm bg-wood shadow-book" style={{ backgroundImage: "linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.3))" }} />
+              <div className="h-5 rounded-sm bg-wood shadow-book" style={{ backgroundImage: "linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.3))" }} />
             </div>
           ))}
         </div>
